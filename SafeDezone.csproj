@@ -130,24 +130,26 @@
     ===== Overstyrte targets fra Mod.targets =====
     Mod.targets sier selv at targets kan overstyres ved å definere dem på nytt
     etter importen. Vi gjør sjekkene og postprosess/deploy betingede.
+    NB: en redefinert target mister BeforeTargets/AfterTargets fra originalen,
+    så de må gjentas her.
   -->
 
   <!-- Linux har ingen spill-mscorlib-sti; net48-pakken over dekker referansene. -->
-  <Target Name="CheckMSCORLIBPath" />
+  <Target Name="CheckMSCORLIBPath" BeforeTargets="BeforeBuild" />
 
-  <Target Name="CheckUserDataPath" Condition="'$(SkipDeploy)' != 'true'">
+  <Target Name="CheckUserDataPath" BeforeTargets="BeforeBuild" Condition="'$(SkipDeploy)' != 'true'">
     <Error Condition="!Exists('$(UserDataPath)')" Text="UserDataPath finnes ikke: '$(UserDataPath)'. Sett -p:CSII_USERDATAPATH=..." />
   </Target>
 
-  <Target Name="CheckUnityModProjectPath" Condition="'$(SkipModPostProcess)' != 'true'">
+  <Target Name="CheckUnityModProjectPath" BeforeTargets="BeforeBuild" Condition="'$(SkipModPostProcess)' != 'true'">
     <Error Condition="'$(HasUnityModProject)' != 'true'" Text="Unity-modprosjektet/Entities-generatorene ble ikke funnet under '$(EntityPackagePath)'. Sett -p:CSII_UNITYMODPROJECTPATH=... eller bygg med -p:SkipModPostProcess=true." />
   </Target>
 
-  <Target Name="CheckModPostProcessorPath" Condition="'$(SkipModPostProcess)' != 'true'">
+  <Target Name="CheckModPostProcessorPath" BeforeTargets="BeforeBuild" Condition="'$(SkipModPostProcess)' != 'true'">
     <Error Condition="'$(HasPostProcessor)' != 'true'" Text="Postprosessoren ble ikke funnet: '$(ModPostProcessorPath)'. Sett -p:CSII_MODPOSTPROCESSORPATH=... (Proton-wrapperen) eller bygg med -p:SkipModPostProcess=true." />
   </Target>
 
-  <Target Name="CheckEntityPackagePath" />
+  <Target Name="CheckEntityPackagePath" BeforeTargets="BeforeBuild" />
 
   <Target Name="RunModPostProcessor" AfterTargets="AfterBuild" Condition="'$(NeedBuild)' AND '$(SkipModPostProcess)' != 'true'">
     <Message Text="Run post processor: $(ModPostProcessorArgs)" Importance="high" />
