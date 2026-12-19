@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#24476d"/>
+      <stop offset="1" stop-color="#0f1d2f"/>
+    </linearGradient>
+    <linearGradient id="zone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fd16a"/>
+      <stop offset="1" stop-color="#4fa64a"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g>
+    <rect x="154" y="150" width="132" height="132" rx="14" fill="url(#zone)"/>
+    <path d="M220.0,174.0 L275.2,219.6 H257.2 V265.2 H182.8 V219.6 H164.8 Z M210.4,236.4 H229.6 V265.2 H210.4 Z" fill="#ffffff" fill-rule="evenodd"/>
+    <rect x="300" y="150" width="132" height="132" rx="14" fill="url(#zone)"/>
+    <path d="M366.0,174.0 L421.2,219.6 H403.2 V265.2 H328.8 V219.6 H310.8 Z M356.4,236.4 H375.6 V265.2 H356.4 Z" fill="#ffffff" fill-rule="evenodd"/>
+    <rect x="451" y="155" width="122" height="122" rx="11" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.75" stroke-width="7" stroke-dasharray="20 13"/>
+    <rect x="592" y="150" width="132" height="132" rx="14" fill="url(#zone)"/>
+    <path d="M658.0,174.0 L713.2,219.6 H695.2 V265.2 H620.8 V219.6 H602.8 Z M648.4,236.4 H667.6 V265.2 H648.4 Z" fill="#ffffff" fill-rule="evenodd"/>
+    <rect x="743" y="155" width="122" height="122" rx="11" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.75" stroke-width="7" stroke-dasharray="20 13"/>
+    <rect x="154" y="296" width="132" height="132" rx="14" fill="url(#zone)"/>
+    <path d="M220.0,320.0 L275.2,365.6 H257.2 V411.2 H182.8 V365.6 H164.8 Z M210.4,382.4 H229.6 V411.2 H210.4 Z" fill="#ffffff" fill-rule="evenodd"/>
+    <rect x="305" y="301" width="122" height="122" rx="11" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.75" stroke-width="7" stroke-dasharray="20 13"/>
+    <rect x="446" y="296" width="132" height="132" rx="14" fill="url(#zone)"/>
+    <path d="M512.0,320.0 L567.2,365.6 H549.2 V411.2 H474.8 V365.6 H456.8 Z M502.4,382.4 H521.6 V411.2 H502.4 Z" fill="#ffffff" fill-rule="evenodd"/>
+    <rect x="597" y="301" width="122" height="122" rx="11" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.75" stroke-width="7" stroke-dasharray="20 13"/>
+    <rect x="743" y="301" width="122" height="122" rx="11" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.75" stroke-width="7" stroke-dasharray="20 13"/>
+    <rect x="159" y="447" width="122" height="122" rx="11" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.75" stroke-width="7" stroke-dasharray="20 13"/>
+    <rect x="300" y="442" width="132" height="132" rx="14" fill="url(#zone)"/>
+    <path d="M366.0,466.0 L421.2,511.6 H403.2 V557.2 H328.8 V511.6 H310.8 Z M356.4,528.4 H375.6 V557.2 H356.4 Z" fill="#ffffff" fill-rule="evenodd"/>
+    <rect x="451" y="447" width="122" height="122" rx="11" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.75" stroke-width="7" stroke-dasharray="20 13"/>
+    <rect x="597" y="447" width="122" height="122" rx="11" fill="#ffffff" fill-opacity="0.04" stroke="#ffffff" stroke-opacity="0.75" stroke-width="7" stroke-dasharray="20 13"/>
+    <rect x="738" y="442" width="132" height="132" rx="14" fill="url(#zone)"/>
+    <path d="M804.0,466.0 L859.2,511.6 H841.2 V557.2 H766.8 V511.6 H748.8 Z M794.4,528.4 H813.6 V557.2 H794.4 Z" fill="#ffffff" fill-rule="evenodd"/>
+  </g>
+  <text x="512" y="790" text-anchor="middle" font-family="Ubuntu Sans" font-weight="700" font-size="124" fill="#ffffff">Safe Dezone</text>
+  <text x="512" y="872" text-anchor="middle" font-family="Ubuntu Sans" font-weight="400" font-size="46" fill="#cfe0f2">Dezone empty cells. Keep buildings zoned.</text>
+</svg>

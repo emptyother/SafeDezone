@@ -1,0 +1,35 @@
+<Publish>
+	<!--Id settes etter første publisering (PublishNewMod gir en ModId). Tom til da.-->
+	<ModId Value="" />
+	<DisplayName Value="Safe Dezone" />
+	<ShortDescription Value="Dezone with Fill, Marquee or Paint without unzoning cells that have a building on them." />
+	<LongDescription>
+Adds a **Safe dezone** toggle to the zoning tool options. When it is on, right-click dezoning only removes zoning from cells that are empty right now. Cells with a building on them keep their zone, so you can clean up leftover zoning around existing neighbourhoods without leaving buildings on unzoned cells.
+
+**How to use**
+- Select any zoning tool. A new "Dezone" section with the Safe dezone button appears next to the tool modes.
+- Turn it on (highlighted) and dezone as usual with right-click in Fill, Marquee or Paint mode.
+- The preview already shows which cells are kept: occupied cells stay coloured, the rest are cleared.
+- Turn it off to get the vanilla behaviour back. The choice is remembered between sessions and can also be changed in Options > Safe Dezone.
+
+**What counts as occupied**
+The mod uses the game's own "occupied" cell flag. That covers all buildings, including buildings under construction, abandoned and signature buildings, and a few other lot-based objects.
+
+**Compatibility**
+- Pure managed code. No Harmony, no Burst, no changes to save games. Removing the mod is safe.
+- Only touches the zoning tool's temporary preview data, so zoning, costs and the rest of the tool work exactly like vanilla.
+- Other mods that replace the vanilla zoning tool are not supported.
+	</LongDescription>
+	<Thumbnail Value="Properties/Thumbnail.png" />
+	<Screenshot Value="" />
+	<Tag Value="Code Mod" />
+	<ForumLink Value="" />
+	<ModVersion Value="1.0.0" />
+	<GameVersion Value="1.7.*" />
+	<Dependency Id="" />
+	<RequiredDLC Value="" />
+	<ChangeLog>
+- 1.0.0: First release. Safe dezone toggle in the zoning tool options (Fill, Marquee, Paint).
+	</ChangeLog>
+	<ExternalLink Type="" Url="" />
+</Publish>
