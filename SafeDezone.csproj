@@ -1,0 +1,198 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Safe Dezone – C#-del.
+
+    Bygges på Linux uten Windows-miljøvariabler. Alle stier kan overstyres med
+    -p:Navn=verdi eller med vanlige (prosess-)miljøvariabler med samme navn som
+    i den offisielle toolchainen (CSII_*), som MSBuild eksponerer som properties.
+
+    Brytere (se også STATUS.md / PLAN-TOM.md):
+      -p:SkipModPostProcess=true   hopp over ModPostProcessor (standard: true hvis
+                                   Unity-modprosjektet eller postprosessoren mangler)
+      -p:SkipDeploy=true           ikke kopier til $(LocalModsPath)/SafeDezone
+                                   (standard: lik SkipModPostProcess)
+      -p:BuildUI=false             ikke kjør `npm run build` i UI/
+  -->
+
+  <PropertyGroup>
+    <Configurations>Debug;Release</Configurations>
+    <RootNamespace>SafeDezone</RootNamespace>
+    <AssemblyName>SafeDezone</AssemblyName>
+    <Version>1.0.0</Version>
+    <PublishConfigurationPath>Properties/PublishConfiguration.xml</PublishConfigurationPath>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <!-- ===== Stier (Linux-standard for destiny, kan overstyres) ===== -->
+  <PropertyGroup>
+    <GamePath Condition="'$(GamePath)' == ''">/mnt/games/SteamLibrary/steamapps/common/Cities Skylines II</GamePath>
+    <CSII_TOOLPATH Condition="'$(CSII_TOOLPATH)' == ''">$(GamePath)/Cities2_Data/Content/Game/.ModdingToolchain</CSII_TOOLPATH>
+    <CSII_MANAGEDPATH Condition="'$(CSII_MANAGEDPATH)' == ''">$(GamePath)/Cities2_Data/Managed</CSII_MANAGEDPATH>
+    <CSII_USERDATAPATH Condition="'$(CSII_USERDATAPATH)' == ''">/mnt/games/SteamLibrary/steamapps/compatdata/949230/pfx/drive_c/users/steamuser/AppData/LocalLow/Colossal Order/Cities Skylines II</CSII_USERDATAPATH>
+    <CSII_LOCALMODSPATH Condition="'$(CSII_LOCALMODSPATH)' == ''">$(CSII_USERDATAPATH)/Mods</CSII_LOCALMODSPATH>
+    <!-- Settes av Linux-toolchain-oppsettet (HallOfFame-skriptet). Tomme her med vilje. -->
+    <CSII_UNITYMODPROJECTPATH Condition="'$(CSII_UNITYMODPROJECTPATH)' == ''"></CSII_UNITYMODPROJECTPATH>
+    <CSII_MODPOSTPROCESSORPATH Condition="'$(CSII_MODPOSTPROCESSORPATH)' == ''"></CSII_MODPOSTPROCESSORPATH>
+    <CSII_MODPUBLISHERPATH Condition="'$(CSII_MODPUBLISHERPATH)' == ''"></CSII_MODPUBLISHERPATH>
+    <CSII_ENTITIESVERSION Condition="'$(CSII_ENTITIESVERSION)' == ''">1.3.10</CSII_ENTITIESVERSION>
+
+    <ModPropsPath>$(CSII_TOOLPATH)/Mod.props</ModPropsPath>
+    <ModTargetsPath>$(CSII_TOOLPATH)/Mod.targets</ModTargetsPath>
+  </PropertyGroup>
+
+  <Import Project="$(ModPropsPath)" Condition="Exists('$(ModPropsPath)')" />
+
+  <!--
+    Mod.props leser miljøvariabler med EnvironmentVariableTarget.User, som alltid
+    er tomt på Linux. Fyll inn verdiene den ikke fant (etter importen).
+  -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <ManagedPath Condition="'$(ManagedPath)' == ''">$(CSII_MANAGEDPATH)</ManagedPath>
+    <UserDataPath Condition="'$(UserDataPath)' == ''">$(CSII_USERDATAPATH)</UserDataPath>
+    <LocalModsPath Condition="'$(LocalModsPath)' == ''">$(CSII_LOCALMODSPATH)</LocalModsPath>
+    <UnityModProjectPath Condition="'$(UnityModProjectPath)' == ''">$(CSII_UNITYMODPROJECTPATH)</UnityModProjectPath>
+    <ModPostProcessorPath Condition="'$(ModPostProcessorPath)' == ''">$(CSII_MODPOSTPROCESSORPATH)</ModPostProcessorPath>
+    <ModPublisherPath Condition="'$(ModPublisherPath)' == ''">$(CSII_MODPUBLISHERPATH)</ModPublisherPath>
+    <EntitiesVersion Condition="'$(EntitiesVersion)' == ''">$(CSII_ENTITIESVERSION)</EntitiesVersion>
+    <EntityPackagePath>$(UnityModProjectPath)/Library/PackageCache/com.unity.entities@$(EntitiesVersion)/Unity.Entities/SourceGenerators</EntityPackagePath>
+    <AssemblySearchPaths>$(AssemblySearchPaths);$(ManagedPath)</AssemblySearchPaths>
+
+    <HasUnityModProject Condition="'$(UnityModProjectPath)' != '' AND Exists('$(EntityPackagePath)')">true</HasUnityModProject>
+    <HasPostProcessor Condition="'$(ModPostProcessorPath)' != '' AND Exists('$(ModPostProcessorPath)')">true</HasPostProcessor>
+
+    <SkipModPostProcess Condition="'$(SkipModPostProcess)' == '' AND '$(HasUnityModProject)' == 'true' AND '$(HasPostProcessor)' == 'true'">false</SkipModPostProcess>
+    <SkipModPostProcess Condition="'$(SkipModPostProcess)' == ''">true</SkipModPostProcess>
+    <SkipDeploy Condition="'$(SkipDeploy)' == ''">$(SkipModPostProcess)</SkipDeploy>
+    <BuildUI Condition="'$(BuildUI)' == ''">true</BuildUI>
+  </PropertyGroup>
+
+  <!-- Entities-generatorene finnes bare når Unity-modprosjektet er åpnet én gang. -->
+  <ItemGroup Condition="'$(HasUnityModProject)' != 'true'">
+    <Analyzer Remove="@(Analyzer)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(HasUnityModProject)' == 'true'">
+    <Analyzer Remove="@(Analyzer)" />
+    <Analyzer Include="$(EntityPackagePath)/*.dll" />
+  </ItemGroup>
+
+  <!-- Ingen mscorlib-referanse fra Mod.props på Linux (MSCORLIBPath er tom). -->
+  <ItemGroup>
+    <Reference Remove="$(MSCORLIBPath)" Condition="'$(MSCORLIBPath)' != ''" />
+  </ItemGroup>
+
+  <!-- net48-referanseassemblies finnes ikke på Linux uten denne pakken. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net48" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <Import Project="$(ModTargetsPath)" Condition="Exists('$(ModTargetsPath)')" />
+
+  <!-- ===== Kildefiler ===== -->
+  <ItemGroup>
+    <Compile Remove="UI/**;tests/**;bin/**;obj/**" />
+    <None Remove="UI/**;tests/**" />
+    <None Include="Properties/PublishConfiguration.xml" />
+    <None Include="Properties/Thumbnail.png" />
+  </ItemGroup>
+
+  <!-- ===== Spillreferanser (kopieres ikke ut) ===== -->
+  <ItemGroup>
+    <Reference Include="Game"><Private>false</Private></Reference>
+    <Reference Include="Colossal.Core"><Private>false</Private></Reference>
+    <Reference Include="Colossal.Logging"><Private>false</Private></Reference>
+    <Reference Include="Colossal.IO.AssetDatabase"><Private>false</Private></Reference>
+    <Reference Include="Colossal.UI"><Private>false</Private></Reference>
+    <Reference Include="Colossal.UI.Binding"><Private>false</Private></Reference>
+    <Reference Include="Colossal.Localization"><Private>false</Private></Reference>
+    <Reference Include="Colossal.Collections"><Private>false</Private></Reference>
+    <Reference Include="Colossal.Mathematics"><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><Private>false</Private></Reference>
+    <Reference Include="Unity.Burst"><Private>false</Private></Reference>
+    <Reference Include="Unity.Collections"><Private>false</Private></Reference>
+    <Reference Include="Unity.Entities"><Private>false</Private></Reference>
+    <Reference Include="Unity.Mathematics"><Private>false</Private></Reference>
+    <Reference Include="Unity.InputSystem"><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Update="System"><Private>false</Private></Reference>
+    <Reference Update="System.Core"><Private>false</Private></Reference>
+    <Reference Update="System.Data"><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <!--
+    ===== Overstyrte targets fra Mod.targets =====
+    Mod.targets sier selv at targets kan overstyres ved å definere dem på nytt
+    etter importen. Vi gjør sjekkene og postprosess/deploy betingede.
+  -->
+
+  <!-- Linux har ingen spill-mscorlib-sti; net48-pakken over dekker referansene. -->
+  <Target Name="CheckMSCORLIBPath" />
+
+  <Target Name="CheckUserDataPath" Condition="'$(SkipDeploy)' != 'true'">
+    <Error Condition="!Exists('$(UserDataPath)')" Text="UserDataPath finnes ikke: '$(UserDataPath)'. Sett -p:CSII_USERDATAPATH=..." />
+  </Target>
+
+  <Target Name="CheckUnityModProjectPath" Condition="'$(SkipModPostProcess)' != 'true'">
+    <Error Condition="'$(HasUnityModProject)' != 'true'" Text="Unity-modprosjektet/Entities-generatorene ble ikke funnet under '$(EntityPackagePath)'. Sett -p:CSII_UNITYMODPROJECTPATH=... eller bygg med -p:SkipModPostProcess=true." />
+  </Target>
+
+  <Target Name="CheckModPostProcessorPath" Condition="'$(SkipModPostProcess)' != 'true'">
+    <Error Condition="'$(HasPostProcessor)' != 'true'" Text="Postprosessoren ble ikke funnet: '$(ModPostProcessorPath)'. Sett -p:CSII_MODPOSTPROCESSORPATH=... (Proton-wrapperen) eller bygg med -p:SkipModPostProcess=true." />
+  </Target>
+
+  <Target Name="CheckEntityPackagePath" />
+
+  <Target Name="RunModPostProcessor" AfterTargets="AfterBuild" Condition="'$(NeedBuild)' AND '$(SkipModPostProcess)' != 'true'">
+    <Message Text="Run post processor: $(ModPostProcessorArgs)" Importance="high" />
+    <Exec Command="$(ModPostProcessorArgs)" LogStandardErrorAsError="true" />
+  </Target>
+
+  <Target Name="ReportSkippedPostProcess" AfterTargets="AfterBuild" Condition="'$(SkipModPostProcess)' == 'true'">
+    <Message Text="SafeDezone: ModPostProcessor hoppet over (SkipModPostProcess=true). DLL-en er kompilert, men ikke postprosessert." Importance="high" />
+  </Target>
+
+  <!-- UI: bygg med npm og kopier SafeDezone.mjs/.css inn i OutDir slik at deploy tar dem med. -->
+  <Target Name="BuildSafeDezoneUI" AfterTargets="AfterBuild" BeforeTargets="DeployWIP" Condition="'$(BuildUI)' == 'true'">
+    <Exec Command="npm install --no-audit --no-fund" WorkingDirectory="$(MSBuildProjectDirectory)/UI" Condition="!Exists('$(MSBuildProjectDirectory)/UI/node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="$(MSBuildProjectDirectory)/UI" />
+  </Target>
+
+  <Target Name="CopySafeDezoneUI" AfterTargets="BuildSafeDezoneUI" BeforeTargets="DeployWIP">
+    <ItemGroup>
+      <SafeDezoneUIFiles Include="$(MSBuildProjectDirectory)/UI/build/**/*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(SafeDezoneUIFiles)" DestinationFiles="@(SafeDezoneUIFiles->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')" Condition="'@(SafeDezoneUIFiles)' != ''" />
+    <Warning Condition="'@(SafeDezoneUIFiles)' == ''" Text="SafeDezone: fant ingen UI-filer i UI/build. Knappen i toolbaren vil mangle." />
+  </Target>
+
+  <Target Name="DeployWIP" AfterTargets="AfterBuild" Condition="'$(NeedBuild)' AND '$(SkipDeploy)' != 'true'">
+    <PropertyGroup>
+      <SafeDezoneDeployDir>$(LocalModsPath)/$(TargetName)</SafeDezoneDeployDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <FilesToDeploy Include="$(OutDir)**/*.*" />
+    </ItemGroup>
+    <Message Text="Copy output to deploy directory $(SafeDezoneDeployDir)" Importance="high" />
+    <RemoveDir Directories="$(SafeDezoneDeployDir)" />
+    <Copy SourceFiles="@(FilesToDeploy)" DestinationFiles="@(FilesToDeploy->'$(SafeDezoneDeployDir)/%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+
+  <Target Name="ReportSkippedDeploy" AfterTargets="AfterBuild" Condition="'$(SkipDeploy)' == 'true'">
+    <Message Text="SafeDezone: deploy hoppet over (SkipDeploy=true). Utdata ligger i $(OutDir)" Importance="high" />
+  </Target>
+
+  <!-- Publisering bruker DeployDir fra Mod.targets; gi den skråstreker som virker på Linux. -->
+  <Target Name="SafeDezoneFixDeployDir" AfterTargets="BuildGetFullPaths" BeforeTargets="PublishGetFullPaths">
+    <PropertyGroup>
+      <DeployDir>$(LocalModsPath)/$(TargetName)</DeployDir>
+    </PropertyGroup>
+  </Target>
+
+</Project>
