@@ -5,8 +5,8 @@ Paint) bare fjerne sonen fra ruter som ikke er opptatt av en bygning. Alt annet
 skal oppføre seg som vanilla.
 
 Alt her er utledet fra dekompilert `Game.dll` for spill **1.7.0f1**
-(`.decompiled/game/`, ikke i git). Det er ikke testet i spillet ennå (se
-`STATUS.md`).
+(`.decompiled/game/`, ikke i git, laget med `ilspycmd` fra `dotnet-tools.json`).
+Grunnfunksjonen er verifisert i spillet 2026-12-20 (se `STATUS.md`).
 
 ## 1. Slik virker vanilla-soneverktøyet
 
@@ -134,8 +134,8 @@ Systemene bruker bare `GetEntityQuery`, `EntityQuery.ToEntityArray`,
 `EntityManager.GetComponentData/GetBuffer` og `query.CompleteDependency()` på
 hovedtråden. Ingen `SystemAPI`, `Entities.ForEach`, `IJobEntity`, aspekter eller
 `[BurstCompile]`, og ingen nye komponenttyper. Moden kompilerer derfor uten
-Entities-generatorene. Antakelsen er at den også _kjører_ uten postprosessoren
-(se `STATUS.md`). `ModManager.AfterLoadAssembly` kaller
+Entities-generatorene, og den _kjører_ uten postprosessoren (verifisert i
+spillet). `ModManager.AfterLoadAssembly` kaller
 `TypeManager.InitializeAdditionalTypes(assembly)`, som registrerer systemtyper
 via refleksjon.
 

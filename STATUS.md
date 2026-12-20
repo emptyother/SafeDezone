@@ -1,81 +1,80 @@
 # Safe Dezone: status
 
-Per 2026-12-19, spill 1.7.0f1, utviklet uten tilgang til spillet (ikke startet,
-ikke deployet).
+Per 2026-12-20, spill 1.7.0f1.
+
+## Verifisert i spillet
+
+- Moden lastes som ren managed mod **uten postprosessoren** (ingen Burst eller
+  source-gen). `dotnet build -c Release -p:SkipDeploy=false` holder.
+- Knappen vises i verktøyalternativene for sonering og kan slås av og på.
+- Logging til `Logs/SafeDezone.log` (med _Verbose logging_ i Options).
+- Dezoning over et blandet område: bebygde tomter beholder sonen, og tomme ruter
+  blir tømt. Tom sone dezones som i vanilla.
+- Feil i v1, rettet: `CellFlags.Occupied` ble brukt som regel, men spillet sprer
+  det flagget også til tomme celler, så nesten all dezoning ble blokkert. Nå
+  brukes objektdekning (`ObjectCoverage`, se `DESIGN.md` §1–2).
 
 ## Bygger og er verifisert lokalt
 
-| Hva                                                                 | Kommando                                                 | Resultat                                                                                                                                                                 |
-| ------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| C#-mod (`net48`, C# 9) mot spillets DLL-er i `Cities2_Data/Managed` | `dotnet build -c Release`                                | ✅ 0 feil, 0 advarsler. DLL refererer bare `Game`, `Colossal.*`, `Unity.Entities`, `Unity.Collections`, `Unity.Mathematics`, `UnityEngine.CoreModule` + net48 `mscorlib` |
-| Uten Unity-modprosjekt/Entities-generatorer                         | (automatisk)                                             | ✅ Analyzer-listen fra `Mod.props` fjernes når PackageCache mangler. Koden bruker ikke source-gen                                                                        |
-| Postprosess av/på                                                   | `-p:SkipModPostProcess=true/false`                       | ✅ Av er standard nå. På gir tydelig feil om Unity-prosjekt/postprosessor mangler                                                                                        |
-| Deploy av/på                                                        | `-p:SkipDeploy=false -p:CSII_LOCALMODSPATH=/tmp/x`       | ✅ Testet mot `/tmp`, **ikke** mot `$USERDATA/Mods`. Gir `SafeDezone/{SafeDezone.dll, SafeDezone.mjs, images/SafeDezone.svg, …}`                                         |
-| UI-modul (React/TS, webpack)                                        | `cd UI && npm run build` (kjøres også av `dotnet build`) | ✅ `SafeDezone.mjs` (3 kB), `hasCSS=false`. `tsc --noEmit` er rent                                                                                                       |
-| Enhetstester for beslutningsregelen (`CellRule`)                    | `dotnet test SafeDezone/tests/SafeDezone.Tests`          | ✅ 9/9                                                                                                                                                                   |
-| UI-modulstiene finnes i 1.7-bundlen                                 | grep i `Content/Game/UI/index.js`                        | ✅ `mouse-tool-options.tsx` (`MouseToolOptions`, `Section`), `tool-button.tsx`, `tool-button.module.scss`, `description-tooltip.module.scss`, `focus-key.ts`             |
-| Grafikk                                                             | `Art/make-thumbnail.py` + inkscape                       | ✅ `Properties/Thumbnail.png` 1024×1024 (184 kB), toolbar-ikon `UI/src/images/SafeDezone.svg` (32×32)                                                                    |
+| Hva                            | Kommando                                                             | Resultat   |
+| ------------------------------ | -------------------------------------------------------------------- | ---------- |
+| C#-mod + UI, deploy til `Mods` | `dotnet build -c Release -p:SkipDeploy=false`                        | ✅         |
+| Bygg uten å røre `Mods`        | `dotnet build -c Release -p:SkipDeploy=true`                         | ✅         |
+| Enhetstester (`CellRule`)      | `dotnet test tests/SafeDezone.Tests`                                 | ✅ 9/9     |
+| Bare UI med hot reload         | `cd UI && SAFEDEZONE_UI_OUT="$USERDATA/Mods/SafeDezone" npm run dev` | Ikke kjørt |
 
-## Skrevet, men ikke kjørt noe sted
+## Gjenstår å teste i spillet
 
-- Alt som skjer **i spillet**: at moden lastes, at systemene registreres og
-  kjører i riktig rekkefølge, at forhåndsvisning og apply blir riktig, at
-  knappen vises og ser riktig ut, og lokalisering og innstillinger.
-- `RunModPostProcessor` (vanilla-kommandoen fra `Mod.targets`, uendret) og
-  publisering (`dotnet publish -p:PublishProfile=…`). Ingen av dem er kjørt,
-  siden toolchainen ikke er satt opp.
-- `npm run dev`-flyt (hot reload) med `SAFEDEZONE_UI_OUT`.
+Test først med knappen av (vanilla), så på.
 
-## Antakelser jeg ikke fikk bekreftet
+- **Av ved oppstart:** knappen er av etter omstart, selv om den var på da spillet
+  ble avsluttet.
+- **Fill:** høyreklikk på en bebygd rute skal ikke dezone noe. Høyreklikk på en
+  tom rute skal oppføre seg som vanilla.
+- **Paint fra en bebygd rute** (`SetZoneTypeJob`-tilfellet ved første
+  høyreklikk): den ruta skal ikke dezones.
+- **Spesielle bygninger:** under konstruksjon, forlatt, kollapset/ødelagt,
+  signaturbygg (`Overridden`), tjenestebygg på sonede ruter, asset stamps og bygg
+  med søyler. Forventet: alle med tomt beskyttes. Ødelagte bygg er mest usikre.
+- **Uendret vanilla:** venstreklikk-sonering, vei-verktøyet (lager også
+  Temp-blokker), og bulldoser etterfulgt av dezoning (ruta skal nå dezones).
+- **Lagre og laste:** moden lagrer ingenting i savegame. Deaktivert mod
+  (`.SafeDezone`) skal gi samme by uten feil.
+- **Ytelse:** stort rektangel over en hel bydel, uten merkbar hakking.
+- **Sammen med andre verktøymods** (Anarchy, Better Bulldozer, Line Tool, Move
+  It): alle knapper vises, og ingen feil i UI-konsollen (`--uiDeveloperMode`,
+  Chrome devtools mot `http://localhost:9444`).
+- **Map editor:** knappen vises og filteret virker.
 
-Sortert etter hvor mye de betyr:
+## Publisering (Paradox Mods)
 
-1. **Apply kopierer bare celler med `CellFlags.Selected`, og forhåndsvisningen
-   viser Temp-blokkens `m_Zone`.** Lest direkte i
-   `ApplyZonesSystem.HandleTempEntitiesJob.Update` og `BatchDataSystem`. Hele
-   løsningen hviler på dette. Høy tiltro, men utestet.
-2. **Rekkefølgen innen en frame:** ToolUpdate (verktøy → `ToolOutputSystem` →
-   ApplyTool) kjører før `ModificationSystem` (Modification1…5), og
-   `UpdateBefore(Modification2)` havner etter avspillingen av
-   `ModificationBarrier1`. Utledet fra `SystemOrder.cs`, `ToolSystem.OnUpdate`,
-   `ToolOutputSystem` og `UpdateSystem.Register/Refresh`.
-3. **Ingen andre systemer mellom Modification2 og Rendering overskriver
-   Temp-cellenes `m_Zone`/`Selected`.** `CellCheckSystem` (Modification5) kan
-   sette override-sone på opptatte celler, men det gjør dem bare mer beskyttet.
-4. **Rene managed `GameSystemBase`/`UISystemBase` i en mod fungerer uten
-   postprosessoren.** `TypeManager.InitializeAdditionalTypes(assembly)` kalles
-   for mod-assemblies. Hvis spillet likevel krever postprosesserte assemblies
-   (f.eks. for system-registrering eller `[Preserve]`/IL2CPP-lignende
-   stripping), må Tom kjøre postprosessoren først. Planen gjør det uansett.
-5. **Objektdekningen (`ObjectCoverage`) treffer bygninger under bygging,
-   forlatte, kollapsede/ødelagte, signatur- og tjenestebygg.** Kildekoden tilsier
-   det for alle bygninger med `GeometryFlags.OccupyZone`, men det er ikke sjekket
-   per tilstand. (`CellFlags.Occupied` alene var feil regel: spillet sprer det til
-   tomme celler, og v1 blokkerte derfor nesten all dezoning. Sett i spillet
-   2026-12-20.) Spesielt usikkert: ødelagte bygninger og bygg som er `Overridden`
-   av et annet objekt (`BoundsMask.NotOverridden` kreves).
-6. **`query.CompleteDependency()` hver frame er billig nok.** Den kan gi en
-   liten synkronisering mot jobber som skriver `Cell`. Forventet ubetydelig.
-7. **`moduleRegistry.extend` med `cloneElement` på `MouseToolOptions`.** Andre
-   mods muterer `props.children` direkte. `cloneElement` bør gi samme resultat,
-   men det er ikke sett i Gameface.
-8. **`publicPath: coui://ui-mods/`** løser ikonet til
-   `Mods/SafeDezone/images/SafeDezone.svg`. Det er malens standard og antas å
-   virke.
-9. **`nb-NO`** finnes trolig ikke som spillspråk i vanilla. Kilden er ufarlig om
-   den ikke brukes.
-10. **Thumbnail-krav** hos Paradox Mods er udokumentert. 1024×1024 PNG er valgt
-    fordi det er vanligst blant de 52 installerte modene.
-11. **Linux-postprosess:** `Mod.targets` kjører
-    `"$(ModPostProcessorFullPath)" PostProcess …` direkte. På Linux må
-    `CSII_MODPOSTPROCESSORPATH` peke på en kjørbar Proton-wrapper (slik
-    Linux-guiden/HallOfFame-skriptet setter opp). Ikke verifisert hvordan
-    wrapperen heter eller tar argumenter.
+Ikke gjort. Ingen ModId ennå.
+
+1. Ta 2–3 skjermbilder (før/etter, og knappen med tooltip), legg dem i
+   `Properties/` og legg til `<Screenshot Value="Properties/…png" />` i
+   `PublishConfiguration.xml`.
+2. Les gjennom `LongDescription`, og nevn at bryteren alltid starter av.
+3. Publisheren (`ModPublisher.exe`) må kjøres under Proton via en wrapper, som
+   satt opp i Linux-guiden (`RESEARCH.md` §3). Vær logget inn med PDX-konto i
+   spillet.
+4. Første gang: `dotnet publish -c Release -p:PublishProfile=PublishNewMod`.
+   Legg ModId-en inn i `<ModId Value="…" />` og commit.
+5. Nye versjoner: øk `ModVersion`, `<Version>` i csproj og `version` i
+   `UI/mod.json`, oppdater `ChangeLog`, og kjør `PublishNewVersion`.
+
+## Etter spilloppdateringer
+
+- Se etter `CellFlags-verdiene har endret seg` i loggen. Da har filteret slått
+  seg av med vilje.
+- Mangler knappen: sjekk UI-konsollen for `SafeDezone: fant ikke …`, og at
+  modulstiene i `UI/src/vanilla.ts` finnes i
+  `$GAME/Cities2_Data/Content/Game/UI/index.js`.
+- Dekompiler `ZoneToolSystem`, `GenerateZonesSystem`, `ApplyZonesSystem` og
+  `CellOccupyJobs` på nytt, og sammenlign med `DESIGN.md` §1–2.
 
 ## Ikke laget (bevisst utsatt)
 
-- Gamepad-knapp (`GamepadToolOptions`).
+- Gamepad-knapp (`GamepadToolOptions`). Med håndkontroll brukes Options.
 - Hurtigtast for av/på.
-- Teller for «N ruter beskyttet» i UI. Fjernet fordi Temp-blokker lever over
-  flere frames og filteret er idempotent, så tallet ville blinket mellom N og 0.
-- Skjermbilder til Paradox Mods (krever spillet).
+- Teller for «N ruter beskyttet» i UI (Temp-blokker lever over flere frames,
+  så tallet ville blinket).

@@ -33,26 +33,28 @@ The vanilla zoning tool writes its result into temporary copies of the zone
 blocks first (preview), and `ApplyZonesSystem` copies only cells flagged
 `Selected` back. Safe Dezone runs a small managed system right after those
 temporary blocks are generated, plus once more just before apply. For each
-selected cell that would lose its zone while the real cell is occupied, it
-restores the zone and clears `Selected`. No Harmony, no Burst, no save-game
+selected cell that would lose its zone while it is covered by a building lot
+(same footprint test as the game's `CellOccupyJobs`), it restores the zone and
+clears `Selected`. No Harmony, no Burst, no save-game
 data. See [DESIGN.md](DESIGN.md).
 
 ## Building
 
 Requirements: .NET SDK 8+ (tested with 10), Node 18+, and the game installed
-(references come from `Cities2_Data/Managed`).
+(references come from `Cities2_Data/Managed`). The mod is plain managed code (no
+Burst, no source generators), so the Unity toolchain and post-processor are not
+needed to build or run it.
 
 ```bash
-dotnet build -c Release                    # C# + UI; postprocess/deploy only if the toolchain is found
-dotnet build -c Release -p:SkipDeploy=true # never touch the Mods folder
-dotnet test tests/SafeDezone.Tests         # unit tests for the cell rule
+dotnet build -c Release -p:SkipDeploy=false # C# + UI, copy to the local Mods folder
+dotnet build -c Release -p:SkipDeploy=true  # never touch the Mods folder
+dotnet test tests/SafeDezone.Tests          # unit tests for the cell rule
 ```
 
 Paths default to the developer's Linux setup and can be overridden with
 `-p:GamePath=…`, `-p:CSII_USERDATAPATH=…` and so on, or with the official
-`CSII_*` environment variables. See [PLAN-TOM.md](PLAN-TOM.md) for the full
-toolchain setup on Linux and the in-game test plan, and [STATUS.md](STATUS.md)
-for what has and has not been verified.
+`CSII_*` environment variables. See [STATUS.md](STATUS.md) for what has been
+verified in game, what is left to test, and the publishing steps.
 
 ## Layout
 

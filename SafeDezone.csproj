@@ -7,7 +7,7 @@
     -p:Navn=verdi eller med vanlige (prosess-)miljøvariabler med samme navn som
     i den offisielle toolchainen (CSII_*), som MSBuild eksponerer som properties.
 
-    Brytere (se også STATUS.md / PLAN-TOM.md):
+    Brytere (se også STATUS.md):
       -p:SkipModPostProcess=true   hopp over ModPostProcessor (standard: true hvis
                                    Unity-modprosjektet eller postprosessoren mangler)
       -p:SkipDeploy=true           ikke kopier til $(LocalModsPath)/SafeDezone
