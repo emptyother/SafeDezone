@@ -55,8 +55,8 @@ Ikke gjort. Ingen ModId ennå.
    `PublishConfiguration.xml`.
 2. Les gjennom `LongDescription`, og nevn at bryteren alltid starter av.
 3. Publisheren (`ModPublisher.exe`) må kjøres under Proton via en wrapper, som
-   satt opp i Linux-guiden (`RESEARCH.md` §3). Vær logget inn med PDX-konto i
-   spillet.
+   satt opp i Linux-guiden (`cs2-modding/RESEARCH.md` §3). Vær logget inn med
+   PDX-konto i spillet.
 4. Første gang: `dotnet publish -c Release -p:PublishProfile=PublishNewMod`.
    Legg ModId-en inn i `<ModId Value="…" />` og commit.
 5. Nye versjoner: øk `ModVersion`, `<Version>` i csproj og `version` i

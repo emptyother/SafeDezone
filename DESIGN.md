@@ -5,7 +5,8 @@ Paint) bare fjerne sonen fra ruter som ikke er opptatt av en bygning. Alt annet
 skal oppføre seg som vanilla.
 
 Alt her er utledet fra dekompilert `Game.dll` for spill **1.7.0f1**
-(`.decompiled/game/`, ikke i git, laget med `ilspycmd` fra `dotnet-tools.json`).
+(`cs2-modding/.decompiled/game/`, to nivåer opp, ikke i git, laget med
+`ilspycmd` fra `cs2-modding/dotnet-tools.json`).
 Grunnfunksjonen er verifisert i spillet 2026-12-20 (se `STATUS.md`).
 
 ## 1. Slik virker vanilla-soneverktøyet
