@@ -1,27 +1,44 @@
 # Safe Dezone
 
-A Cities: Skylines II mod (game 1.7.*) that adds a **Safe dezone** toggle to the zoning tool options.
+A Cities: Skylines II mod (game 1.7.\*) that adds a **Safe dezone** toggle to
+the zoning tool options.
 
-With it turned on, right-click dezoning in **Fill**, **Marquee** or **Paint** mode only removes zoning from cells that are empty right now. Cells with a building on them keep their zone, so buildings are never left standing on unzoned cells.
+With it turned on, right-click dezoning in **Fill**, **Marquee** or **Paint**
+mode only removes zoning from cells that are empty right now. Cells with a
+building on them keep their zone, so buildings are never left standing on
+unzoned cells.
 
 ![Thumbnail](Properties/Thumbnail.png)
 
 ## Usage
 
-1. Pick any zoning tool. A **Dezone** section with the Safe dezone button shows up after the tool modes.
+1. Pick any zoning tool. A **Dezone** section with the Safe dezone button shows
+   up after the tool modes.
 2. Leave it on (highlighted) and dezone as usual with right-click or right-drag.
-3. The preview shows the result: occupied cells keep their colour, and empty ones are cleared.
-4. Click the button again for vanilla behaviour. The choice is saved and also available in *Options → Safe Dezone*.
+3. The preview shows the result: occupied cells keep their colour, and empty
+   ones are cleared.
+4. Click the button again for vanilla behaviour. The choice is saved and also
+   available in _Options → Safe Dezone_.
 
-"Occupied" uses the game's own cell flag (`CellFlags.Occupied`), which is set for every building lot (including buildings under construction, abandoned buildings and signature buildings) and for a few other lot objects such as asset stamps.
+"Occupied" uses the game's own cell flag (`CellFlags.Occupied`), which is set
+for every building lot (including buildings under construction, abandoned
+buildings and signature buildings) and for a few other lot objects such as asset
+stamps.
 
 ## How it works (short)
 
-The vanilla zoning tool writes its result into temporary copies of the zone blocks first (preview), and `ApplyZonesSystem` copies only cells flagged `Selected` back. Safe Dezone runs a small managed system right after those temporary blocks are generated, plus once more just before apply. For each selected cell that would lose its zone while the real cell is occupied, it restores the zone and clears `Selected`. No Harmony, no Burst, no save-game data. See [DESIGN.md](DESIGN.md).
+The vanilla zoning tool writes its result into temporary copies of the zone
+blocks first (preview), and `ApplyZonesSystem` copies only cells flagged
+`Selected` back. Safe Dezone runs a small managed system right after those
+temporary blocks are generated, plus once more just before apply. For each
+selected cell that would lose its zone while the real cell is occupied, it
+restores the zone and clears `Selected`. No Harmony, no Burst, no save-game
+data. See [DESIGN.md](DESIGN.md).
 
 ## Building
 
-Requirements: .NET SDK 8+ (tested with 10), Node 18+, and the game installed (references come from `Cities2_Data/Managed`).
+Requirements: .NET SDK 8+ (tested with 10), Node 18+, and the game installed
+(references come from `Cities2_Data/Managed`).
 
 ```bash
 dotnet build -c Release                    # C# + UI; postprocess/deploy only if the toolchain is found
@@ -29,7 +46,11 @@ dotnet build -c Release -p:SkipDeploy=true # never touch the Mods folder
 dotnet test tests/SafeDezone.Tests         # unit tests for the cell rule
 ```
 
-Paths default to the developer's Linux setup and can be overridden with `-p:GamePath=…`, `-p:CSII_USERDATAPATH=…` and so on, or with the official `CSII_*` environment variables. See [PLAN-TOM.md](PLAN-TOM.md) for the full toolchain setup on Linux and the in-game test plan, and [STATUS.md](STATUS.md) for what has and has not been verified.
+Paths default to the developer's Linux setup and can be overridden with
+`-p:GamePath=…`, `-p:CSII_USERDATAPATH=…` and so on, or with the official
+`CSII_*` environment variables. See [PLAN-TOM.md](PLAN-TOM.md) for the full
+toolchain setup on Linux and the in-game test plan, and [STATUS.md](STATUS.md)
+for what has and has not been verified.
 
 ## Layout
 
@@ -43,4 +64,7 @@ tests/           Unit tests (net10, no Unity needed)
 
 ## Credits
 
-The UI approach (resolving the vanilla `Section`/`ToolButton` components from the module registry and extending `MouseToolOptions`) follows the pattern popularised by Yenyang's mods (Better Bulldozer, Anarchy). The code here is written from scratch.
+The UI approach (resolving the vanilla `Section`/`ToolButton` components from
+the module registry and extending `MouseToolOptions`) follows the pattern
+popularised by Yenyang's mods (Better Bulldozer, Anarchy). The code here is
+written from scratch.
