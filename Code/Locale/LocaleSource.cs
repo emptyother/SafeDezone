@@ -62,7 +62,7 @@ namespace SafeDezone.Locale
         protected override string GroupBehaviour => "Behaviour";
         protected override string GroupDebug => "Debugging";
         protected override string EnabledLabel => "Safe dezoning";
-        protected override string EnabledDesc => "When enabled, dezoning with the zoning tools (fill, marquee, paint) only removes zoning from empty cells. Cells with a building on them keep their zone. Same as the button in the zoning tool options.";
+        protected override string EnabledDesc => "When enabled, dezoning with the zoning tools (fill, marquee, paint) only removes zoning from empty cells. Cells with a building on them keep their zone. Same as the button in the zoning tool options. Always off when the game starts.";
         protected override string VerboseLabel => "Verbose logging";
         protected override string VerboseDesc => "Write the number of protected cells to Logs/SafeDezone.log. Only useful for troubleshooting.";
         protected override string SectionTitle => "Dezone";
@@ -79,7 +79,7 @@ namespace SafeDezone.Locale
         protected override string GroupBehaviour => "Oppførsel";
         protected override string GroupDebug => "Feilsøking";
         protected override string EnabledLabel => "Trygg avsoning";
-        protected override string EnabledDesc => "Når dette er på, fjerner avsoning med soneverktøyene (fyll, rektangel, mal) bare sonen på tomme ruter. Ruter med en bygning på beholder sonen sin. Samme som knappen i verktøyalternativene for soning.";
+        protected override string EnabledDesc => "Når dette er på, fjerner avsoning med soneverktøyene (fyll, rektangel, mal) bare sonen på tomme ruter. Ruter med en bygning på beholder sonen sin. Samme som knappen i verktøyalternativene for soning. Er alltid av når spillet starter.";
         protected override string VerboseLabel => "Detaljert logging";
         protected override string VerboseDesc => "Skriv antall beskyttede ruter til Logs/SafeDezone.log. Bare nyttig ved feilsøking.";
         protected override string SectionTitle => "Avsoning";

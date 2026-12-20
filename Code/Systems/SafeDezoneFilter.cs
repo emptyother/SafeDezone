@@ -17,8 +17,8 @@ namespace SafeDezone.Systems
     ///   → ApplyZonesSystem (ApplyTool) kopierer sonen til originalblokken
     ///     for alle celler med <c>Selected</c>.
     ///
-    /// Vi endrer bare Temp-blokkene: for celler som er opptatt i originalblokken
-    /// og som er i ferd med å miste sonen, settes sonen tilbake og <c>Selected</c>
+    /// Vi endrer bare Temp-blokkene: for celler som dekkes av en bygning eller et
+    /// annet sone-okkuperende objekt (<see cref="ObjectCoverage"/>) og som er i ferd med å miste sonen, settes sonen tilbake og <c>Selected</c>
     /// fjernes. Da viser forhåndsvisningen at cellen beholdes, og ApplyZonesSystem
     /// hopper over den.
     /// </summary>
@@ -37,12 +37,11 @@ namespace SafeDezone.Systems
                 return s_FlagsVerified.Value;
             }
 
-            bool ok = (ushort)CellFlags.Occupied == CellRule.OccupiedFlag
-                      && (ushort)CellFlags.Selected == CellRule.SelectedFlag
+            bool ok = (ushort)CellFlags.Selected == CellRule.SelectedFlag
                       && ZoneType.None.m_Index == CellRule.NoZone;
             if (!ok)
             {
-                Mod.log.Error($"CellFlags-verdiene har endret seg (Occupied={(ushort)CellFlags.Occupied:X}, Selected={(ushort)CellFlags.Selected:X}). Safe Dezone er deaktivert til moden er oppdatert.");
+                Mod.log.Error($"CellFlags-verdiene har endret seg (Selected={(ushort)CellFlags.Selected:X}). Safe Dezone er deaktivert til moden er oppdatert.");
             }
 
             s_FlagsVerified = ok;
@@ -54,7 +53,7 @@ namespace SafeDezone.Systems
         /// Kjøres på hovedtråden (ingen Burst, ingen source-gen).
         /// </summary>
         /// <returns>Antall celler som ble beskyttet.</returns>
-        public static int Apply(EntityManager entityManager, EntityQuery tempBlocks)
+        public static int Apply(EntityManager entityManager, EntityQuery tempBlocks, ObjectCoverage coverage)
         {
             // Jobber (GenerateZonesSystem via barrieren, eller ZoneToolSystem.SetZoneTypeJob)
             // kan fortsatt skrive til Cell-bufferne. Vent på dem før vi leser.
@@ -79,19 +78,24 @@ namespace SafeDezone.Systems
                         continue;
                     }
 
-                    protectedCells += FilterBlock(entityManager, tempEntity, temp.m_Original);
+                    protectedCells += FilterBlock(entityManager, tempEntity, temp.m_Original, coverage);
                 }
             }
 
             return protectedCells;
         }
 
-        private static int FilterBlock(EntityManager entityManager, Entity tempEntity, Entity originalEntity)
+        private static int FilterBlock(EntityManager entityManager, Entity tempEntity, Entity originalEntity, ObjectCoverage coverage)
         {
             // Kopier originalen først, så vi ikke holder to buffere av samme type samtidig.
             NativeArray<Cell> original = entityManager.GetBuffer<Cell>(originalEntity, true).ToNativeArray(Allocator.Temp);
+            NativeArray<bool> covered = default;
             try
             {
+                Block block = entityManager.GetComponentData<Block>(originalEntity);
+                covered = new NativeArray<bool>(original.Length, Allocator.Temp);
+                coverage.Compute(entityManager, block, original, covered);
+
                 DynamicBuffer<Cell> preview = entityManager.GetBuffer<Cell>(tempEntity);
                 int count = math.min(preview.Length, original.Length);
                 int changed = 0;
@@ -104,8 +108,8 @@ namespace SafeDezone.Systems
                     if (!CellRule.ShouldProtect(
                             (ushort)tempCell.m_State,
                             tempCell.m_Zone.m_Index,
-                            (ushort)originalCell.m_State,
-                            originalCell.m_Zone.m_Index))
+                            originalCell.m_Zone.m_Index,
+                            covered[i]))
                     {
                         continue;
                     }
@@ -120,6 +124,11 @@ namespace SafeDezone.Systems
             }
             finally
             {
+                if (covered.IsCreated)
+                {
+                    covered.Dispose();
+                }
+
                 original.Dispose();
             }
         }

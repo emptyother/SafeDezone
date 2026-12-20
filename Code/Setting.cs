@@ -18,10 +18,11 @@ namespace SafeDezone
         }
 
         /// <summary>
-        /// Samme verdi som knappen i zoning-toolbaren. Huskes mellom økter.
+        /// Samme verdi som knappen i zoning-toolbaren. Starter alltid AV ved oppstart
+        /// (se <see cref="Mod.OnLoad"/>), slik at ingen får endret dezoning uten å vite det.
         /// </summary>
         [SettingsUISection(kSection, kBehaviourGroup)]
-        public bool SafeDezoneEnabled { get; set; } = true;
+        public bool SafeDezoneEnabled { get; set; }
 
         /// <summary>Logger hvor mange celler som ble beskyttet (Logs/SafeDezone.log).</summary>
         [SettingsUISection(kSection, kDebugGroup)]
@@ -29,7 +30,7 @@ namespace SafeDezone
 
         public override void SetDefaults()
         {
-            SafeDezoneEnabled = true;
+            SafeDezoneEnabled = false;
             VerboseLogging = false;
         }
     }

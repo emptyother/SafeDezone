@@ -35,6 +35,10 @@ namespace SafeDezone
 
             AssetDatabase.global.LoadSettings(nameof(SafeDezone), Setting, new Setting(this));
 
+            // Alltid av ved oppstart, uansett hva som ble lagret i forrige økt. En bruker
+            // som har glemt at moden er på, skal ikke lure på hvorfor dezoning ikke virker.
+            Setting.SafeDezoneEnabled = false;
+
             // 1) Forhåndsvisning: i starten av Modification2, rett etter at
             //    ModificationBarrier1 har opprettet Temp-blokkene fra GenerateZonesSystem.
             updateSystem.UpdateBefore<SafeDezonePreviewSystem>(SystemUpdatePhase.Modification2);

@@ -54,6 +54,16 @@ FloodFill (`m_StateMask`) og av `LotSizeJobs` (ledige tomter).
 Signatur- og andre bygg med `GeometryFlags.OverrideZone` setter i tillegg
 `CellFlags.Overridden` og egen sone på cellen. Slike celler er også `Occupied`.
 
+**Viktig (funnet i spillet 2026-12-20):** `Occupied` betyr ikke «dekket av et
+objekt». `CellOverlapJobs.CellReduction` (med `m_Flag = Occupied`) sprer flagget
+bakover i dybderetningen fra hver opptatt celle, og `ReduceDepth` setter det på
+strimler som er for smale til en tomt (soner uten `ZoneFlags.SupportNarrow`).
+`CellOccupyJobs.SetOccupiedWithHeight` setter det i tillegg under hevede objekter
+som er for lave for sonen. I en utbygd by er derfor nesten alle sonede celler
+`Occupied`, og den første versjonen, som filtrerte på flagget, blokkerte så å si
+all dezoning. Filteret regner nå selv ut hvilke celler som dekkes av et objekt
+(`ObjectCoverage`, se under).
+
 **Funn:** vanilla FloodFill sprer seg bare til celler med samme
 `Visible|Occupied`-status som startcellen. Starter du på en tom rute, er Fill
 allerede «trygg» i vanilla. Problemet gjelder derfor særlig Marquee og Paint, og
@@ -75,8 +85,13 @@ celle der
 - Temp-cellen har `Selected`,
 - Temp-sonen er `None` og originalsonen ikke er `None` (cellen er i ferd med å
   miste sonen), og
-- **originalcellen** har `Occupied` (originalen leses, ikke Temp-kopien, for å
-  unngå utdaterte flagg),
+- **originalblokkens** celle dekkes av et sone-okkuperende objekt
+  (`ObjectCoverage.Compute`). Det gjentar geometrien i
+  `CellOccupyJobs.ObjectIterator`: objekter i `Game.Objects.SearchSystem` sitt
+  statiske søketre med `BoundsMask.OccupyZone | NotOverridden`, fotavtrykk fra
+  `ObjectGeometryData` (rektangel, sirkel eller standing legs, eventuelt
+  kollisjonsvolum), hevede deler hoppes over, og cellen (krympet 0,01 m)
+  testes mot fotavtrykket. Spredningen i `CellReduction` blir ikke med,
 
 settes Temp-cellens sone tilbake til originalens, og `Selected` fjernes.
 
@@ -142,8 +157,8 @@ frame, og bare mens soneverktøyet er aktivt.
   advarsel i stedet for at UI-et krasjer.
 - Bindinger (`SafeDezoneUISystem`, gruppe `SafeDezone`): `enabled` (C# → UI),
   `toggle` og `setEnabled` (UI → C#). Tilstanden lagres i
-  `Setting.SafeDezoneEnabled` (huskes mellom økter, og kan også endres i
-  Options).
+  `Setting.SafeDezoneEnabled` (settes til av ved hver oppstart, og kan også
+  endres i Options).
 - Tekst: `useLocalization().translate()` med nøkler som C# legger inn
   (`SafeDezone.SECTION_TITLE` m.fl.), med engelsk fallback i UI-koden.
 
@@ -160,7 +175,8 @@ Implementasjonen her er skrevet fra bunnen av.
 
 | Type / medlem                                                                                                                                                                | Bruk                                  | Risiko ved oppdatering                                                                                                                                                     |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Game.Zones.Cell` (`m_State`, `m_Zone`), `CellFlags.Occupied/Selected`, `ZoneType.None`/`m_Index`                                                                            | Kjernen i filteret                    | Middels. Bitverdiene sjekkes ved oppstart (`SafeDezoneFilter.FlagsMatchGame`), og filteret slår seg av hvis de er endret                                                   |
+| `Game.Zones.Cell` (`m_State`, `m_Zone`), `CellFlags.Selected/Blocked`, `ZoneType.None`/`m_Index`                                                                            | Kjernen i filteret                    | Middels. Bitverdien for `Selected` sjekkes ved oppstart (`SafeDezoneFilter.FlagsMatchGame`), og filteret slår seg av hvis den er endret                                    |
+| `Game.Objects.SearchSystem.GetStaticSearchTree`, `BoundsMask.OccupyZone/NotOverridden`, `ObjectGeometryData`, `ObjectUtils.CalculateBaseCorners/GetStandingLeg*/GetCollisionGeometry`, `ZoneUtils.CalculateCorners(Block, ValidArea)` | Objektdekning (`ObjectCoverage`)      | Middels. Speiler `CellOccupyJobs.ObjectIterator`; endres den logikken i spillet, kan dekningen avvike fra vanilla                                                            |
 | `Game.Zones.Block`, `Game.Tools.Temp` (`m_Original`, `m_Flags`, `TempFlags.Delete`)                                                                                          | Spørring og kobling Temp → original   | Lav                                                                                                                                                                        |
 | `Game.Common.Deleted`                                                                                                                                                        | Utelates i spørringen                 | Lav                                                                                                                                                                        |
 | `Game.Tools.ToolSystem.activeTool`, `ZoneToolSystem`                                                                                                                         | Bare aktiv når soneverktøyet er valgt | Lav                                                                                                                                                                        |
@@ -175,11 +191,12 @@ Implementasjonen her er skrevet fra bunnen av.
 
 ## 5. Kjente begrensninger og valg
 
-- **«Opptatt» = `CellFlags.Occupied`.** Det betyr at asset stamps og noen søyler
-  også beskytter rutene sine. Vurdert som ønskelig og enkelt. Et rent «bare
-  bygninger»-filter måtte slått opp objekter per celle og er utsatt.
-- **Standard er PÅ.** Den som installerer moden vil ha den oppførselen. Knappen
-  viser tydelig tilstanden, og valget huskes.
+- **«Opptatt» = dekket av et objekt med `OccupyZone`**, ikke `CellFlags.Occupied`
+  (se avsnitt 1). Asset stamps og noen søyler beskytter også rutene sine.
+  Vurdert som ønskelig. Tomme ruter bak eller mellom tomter kan dezones.
+- **Alltid AV ved oppstart** (endret 2026-12-20, var på og huskes). En bruker
+  som har glemt at moden er på, skal ikke lure på hvorfor dezoning ikke virker.
+  Man slår den på når man trenger den, og den gjelder ut økten.
 - **Gamepad:** `GamepadToolOptions` er ikke utvidet. Med håndkontroll brukes
   innstillingen i Options.
 - **Ingen hurtigtast** i v1 (kan legges til med `RegisterKeyBindings` senere).

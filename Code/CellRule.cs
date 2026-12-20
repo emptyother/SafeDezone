@@ -8,9 +8,6 @@ namespace SafeDezone
     /// </summary>
     public static class CellRule
     {
-        /// <summary><c>Game.Zones.CellFlags.Occupied</c> (0x20).</summary>
-        public const ushort OccupiedFlag = 0x20;
-
         /// <summary><c>Game.Zones.CellFlags.Selected</c> (0x40).</summary>
         public const ushort SelectedFlag = 0x40;
 
@@ -22,19 +19,21 @@ namespace SafeDezone
         /// </summary>
         /// <param name="tempState">Flagg på cellen i Temp-blokken (forhåndsvisningen).</param>
         /// <param name="tempZone">Sonen Temp-cellen er i ferd med å få.</param>
-        /// <param name="originalState">Flagg på samme celle i den ekte (originale) blokken.</param>
         /// <param name="originalZone">Sonen cellen har i dag.</param>
+        /// <param name="coveredByObject">
+        /// Cellen dekkes av en bygning eller et annet sone-okkuperende objekt (se
+        /// <c>ObjectCoverage</c>). Ikke det samme som <c>CellFlags.Occupied</c>: spillet
+        /// sprer det flagget også til tomme celler bak og mellom tomter.
+        /// </param>
         /// <returns>
         /// <c>true</c> når verktøyet har valgt cellen (<c>Selected</c>), den er i ferd med å
-        /// miste sonen sin (ny sone = None, gammel sone ≠ None), og den ekte cellen er
-        /// opptatt (<c>Occupied</c>) av en bygning eller annet sone-okkuperende objekt.
+        /// miste sonen sin (ny sone = None, gammel sone ≠ None), og den dekkes av et objekt.
         /// </returns>
-        public static bool ShouldProtect(ushort tempState, ushort tempZone, ushort originalState, ushort originalZone)
+        public static bool ShouldProtect(ushort tempState, ushort tempZone, ushort originalZone, bool coveredByObject)
         {
             bool selected = (tempState & SelectedFlag) != 0;
             bool becomesUnzoned = tempZone == NoZone && originalZone != NoZone;
-            bool occupied = (originalState & OccupiedFlag) != 0;
-            return selected && becomesUnzoned && occupied;
+            return selected && becomesUnzoned && coveredByObject;
         }
 
         /// <summary>

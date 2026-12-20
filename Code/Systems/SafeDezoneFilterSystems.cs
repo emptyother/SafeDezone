@@ -17,6 +17,7 @@ namespace SafeDezone.Systems
         private ToolSystem m_ToolSystem;
         private ZoneToolSystem m_ZoneToolSystem;
         private EntityQuery m_TempBlockQuery;
+        private ObjectCoverage m_Coverage;
 
         /// <summary>Navn i loggen.</summary>
         protected abstract string PassName { get; }
@@ -36,6 +37,14 @@ namespace SafeDezone.Systems
                 ComponentType.ReadWrite<Cell>(),
                 ComponentType.Exclude<Deleted>());
             RequireForUpdate(m_TempBlockQuery);
+            m_Coverage = new ObjectCoverage(this);
+        }
+
+        [Preserve]
+        protected override void OnDestroy()
+        {
+            m_Coverage?.Dispose();
+            base.OnDestroy();
         }
 
         [Preserve]
@@ -58,10 +67,11 @@ namespace SafeDezone.Systems
                 return;
             }
 
-            int protectedCells = SafeDezoneFilter.Apply(EntityManager, m_TempBlockQuery);
+            m_Coverage.Begin(this);
+            int protectedCells = SafeDezoneFilter.Apply(EntityManager, m_TempBlockQuery, m_Coverage);
             if (protectedCells > 0 && Mod.VerboseLogging)
             {
-                Mod.log.InfoFormat("{0}: beskyttet {1} opptatte celler", PassName, protectedCells);
+                Mod.log.InfoFormat("{0}: beskyttet {1} bebygde celler", PassName, protectedCells);
             }
         }
     }

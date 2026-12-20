@@ -47,10 +47,12 @@ Sortert etter hvor mye de betyr:
    for mod-assemblies. Hvis spillet likevel krever postprosesserte assemblies
    (f.eks. for system-registrering eller `[Preserve]`/IL2CPP-lignende
    stripping), må Tom kjøre postprosessoren først. Planen gjør det uansett.
-5. **`CellFlags.Occupied` er satt for bygninger under bygging, forlatte,
-   kollapsede/ødelagte, signatur- og tjenestebygg.** Kildekoden tilsier det for
-   alle bygninger med `GeometryFlags.OccupyZone`, men det er ikke sjekket per
-   tilstand. Spesielt usikkert: ødelagte bygninger og bygg som er `Overridden`
+5. **Objektdekningen (`ObjectCoverage`) treffer bygninger under bygging,
+   forlatte, kollapsede/ødelagte, signatur- og tjenestebygg.** Kildekoden tilsier
+   det for alle bygninger med `GeometryFlags.OccupyZone`, men det er ikke sjekket
+   per tilstand. (`CellFlags.Occupied` alene var feil regel: spillet sprer det til
+   tomme celler, og v1 blokkerte derfor nesten all dezoning. Sett i spillet
+   2026-12-20.) Spesielt usikkert: ødelagte bygninger og bygg som er `Overridden`
    av et annet objekt (`BoundsMask.NotOverridden` kreves).
 6. **`query.CompleteDependency()` hver frame er billig nok.** Den kan gi en
    liten synkronisering mot jobber som skriver `Cell`. Forventet ubetydelig.

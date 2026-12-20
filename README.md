@@ -14,16 +14,18 @@ unzoned cells.
 
 1. Pick any zoning tool. A **Dezone** section with the Safe dezone button shows
    up after the tool modes.
-2. Leave it on (highlighted) and dezone as usual with right-click or right-drag.
+2. Click the button to turn it on (highlighted) and dezone as usual with
+   right-click or right-drag. It always starts off when the game starts.
 3. The preview shows the result: occupied cells keep their colour, and empty
    ones are cleared.
-4. Click the button again for vanilla behaviour. The choice is saved and also
+4. Click the button again for vanilla behaviour. The same switch is also
    available in _Options → Safe Dezone_.
 
-"Occupied" uses the game's own cell flag (`CellFlags.Occupied`), which is set
-for every building lot (including buildings under construction, abandoned
-buildings and signature buildings) and for a few other lot objects such as asset
-stamps.
+"Occupied" means covered by a building lot (including buildings under
+construction, abandoned buildings and signature buildings) or by a few other lot
+objects such as asset stamps, using the same footprint test as the game. Empty
+cells behind or between lots can still be dezoned, even though the game marks
+them as unavailable for new lots.
 
 ## How it works (short)
 
